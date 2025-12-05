@@ -1,0 +1,6 @@
+apiVersion: v2
+name: triton-xgboost
+description: A Helm chart to deploy the Triton Inference Server with an XGBoost model
+type: application
+version: 0.1.0
+appVersion: "latest"

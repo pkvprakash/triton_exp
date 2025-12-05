@@ -1,0 +1,12 @@
+Thank you for installing {{ .Chart.Name }}.
+
+To access the Triton HTTP endpoint:
+
+  1. Get the service name:
+     kubectl get svc -l app.kubernetes.io/instance={{ .Release.Name }}
+
+  2. If using a ClusterIP service, port-forward locally:
+     kubectl port-forward svc/{{ include "triton-xgboost.fullname" . }} {{ .Values.service.httpPort }}:{{ .Values.service.httpPort }}
+
+Then call the readiness endpoint:
+  curl http://127.0.0.1:{{ .Values.service.httpPort }}/v2/health/ready

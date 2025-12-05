@@ -1,0 +1,56 @@
+# model_repository/xgboost_model/config.pbtxt
+
+name: "xgboost_model"
+backend: "fil" # Use the Forest Inference Library backend
+
+# Optional: Enable dynamic batching for high-throughput
+# This helps combine multiple client requests into the micro-batch size you mentioned (100)
+max_batch_size: 100 # Match your micro-batch size requirement
+
+input [
+  {
+    # Input name must be 'input__0' for the FIL backend
+    name: "input__0"
+    data_type: TYPE_FP32
+    # Dims must be [NUMBER_OF_FEATURES]
+    dims: [ 150 ] 
+  }
+]
+
+output [
+  {
+    # Output name is arbitrary, but used by the client
+    name: "output__0"
+    data_type: TYPE_FP32
+    # Classification model returning probability per class (2 classes)
+    dims: [ 2 ] 
+  }
+]
+
+# Configure execution instances. Use KIND_CPU if you are not using a GPU.
+instance_group [
+  {
+    count: 2 # Match your 2-core / 2-worker requirement from the KServe setup
+    kind: KIND_CPU
+  }
+]
+
+# Additional FIL backend configuration
+parameters [
+  {
+    key: "model_type"
+    value: { string_value: "xgboost_json" }
+  },
+  {
+    key: "predict_proba"
+    value: { string_value: "true" } # To get probabilities, matching output dims: [2]
+  },
+  {
+    key: "output_class"
+    value: { string_value: "true" }
+  },
+  {
+    key: "cpu_nthread"
+    value: { string_value: "1" } # Let Triton manage concurrency via the instance_group
+  }
+]
